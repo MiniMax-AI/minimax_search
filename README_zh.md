@@ -26,7 +26,7 @@ MiniMax Search 是一个MCP (Model Context Protocol) 服务器，提供网页搜
 
 ```bash
 # 从 Git 仓库直接运行
-uvx --from git+ssh://git@github.com:MiniMax-AI/minimax_search.git minimax-search
+uvx --from git+ssh://git@github.com/MiniMax-AI/minimax_search.git minimax-search
 ```
 
 ### 通过本地路径安装（开发）
@@ -47,7 +47,7 @@ uvx --from /xxx/minimax_search minimax-search
       "command": "uvx",
       "args": [
         "--from",
-        "git+ssh://git@github.com:MiniMax-AI/minimax_search.git",
+        "git+ssh://git@github.com/MiniMax-AI/minimax_search.git",
         "minimax-search"
       ],
       "env": {
