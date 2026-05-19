@@ -9,6 +9,7 @@ import string
 import random
 import requests
 from openai import OpenAI
+from tavily import TavilyClient
 from transformers import AutoTokenizer
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -50,6 +51,20 @@ def search_google(query):
     response = requests.post(url, headers=headers, json=payload)
     response.raise_for_status()
     return response.json()["organic"]
+
+
+def search_tavily(query):
+    """Search using Tavily API, returning results normalized to Serper shape."""
+    tavily_client = TavilyClient(api_key=os.environ.get("TAVILY_API_KEY", ""))
+    response = tavily_client.search(query=query, max_results=10)
+    results = []
+    for item in response.get("results", []):
+        results.append({
+            "title": item.get("title", ""),
+            "url": item.get("url", ""),
+            "snippet": item.get("content", ""),
+        })
+    return results
 
 
 def get_brief_text(contents):
@@ -123,7 +138,11 @@ def get_search_results(query, max_retry=3):
     time.sleep(random.uniform(0, 16))
     for retry_cnt in range(max_retry):
         try:
-            result = search_google(query)
+            search_provider = os.environ.get("SEARCH_PROVIDER", "").lower()
+            use_tavily = search_provider == "tavily" or (
+                search_provider != "serper" and os.environ.get("TAVILY_API_KEY")
+            )
+            result = search_tavily(query) if use_tavily else search_google(query)
             source_text = get_brief_text(result)
             break
         except Exception as e:
